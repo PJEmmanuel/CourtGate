@@ -11,6 +11,7 @@ import com.example.courtgate.framework.remote.BookingDTO
 import com.example.courtgate.framework.remote.CourtDTO
 import com.example.courtgate.framework.remote.NewBookingDTO
 import com.example.courtgate.framework.remote.ScheduleDTO
+import com.example.courtgate.framework.remote.SlotDTO
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -28,12 +29,17 @@ import javax.inject.Inject
 
 const val COURTS_COLLECTION = "courts"
 const val BOOKINGS_COLLECTION = "bookings"
+// Copia pública de cada reserva, con el mismo id y solo code/date/hour (sin userId).
+// Find la lee para la disponibilidad; "bookings" solo la lee su dueño (firestore.rules).
+const val SLOTS_COLLECTION = "slots"
 const val FIELD_DATE = "date"
 const val SETTINGS_COLLECTION = "settings"
 const val SCHEDULES_DOCUMENT = "schedules"
 const val FIELD_START_AT = "startsAt"
 const val FIELD_USER_ID = "userId"
 private const val MAX_WRITES_PER_TRANSACTION = 500
+// Cada reserva son dos borrados: la reserva y su hueco
+private const val MAX_BOOKINGS_PER_TRANSACTION = MAX_WRITES_PER_TRANSACTION / 2
 
 internal fun buildBookingId(b: NewCourtBooking): String {
     val dayMillis = b.date.toEpochMilli()
@@ -70,13 +76,16 @@ class FirebaseFirestoreDataSource @Inject constructor(
     override suspend fun setNewBooking(newBooking: NewCourtBooking): ResultManage<Unit, DomainError> =
         firestoreCall {
             val docId = buildBookingId(newBooking)
-            val docRef = fireStore.collection(BOOKINGS_COLLECTION).document(docId)
+            val bookingRef = fireStore.collection(BOOKINGS_COLLECTION).document(docId)
+            val slotRef = fireStore.collection(SLOTS_COLLECTION).document(docId)
 
+            // Se mira el hueco y no la reserva: la reserva puede ser de otro usuario y no se puede
+            // leer. Reserva y hueco se escriben juntos; las reglas no aceptan uno sin el otro.
             fireStore.runTransaction { tx ->
-                val snap = tx.get(docRef)
-                if (snap.exists()) throw SlotAlreadyTakenException()
+                if (tx.get(slotRef).exists()) throw SlotAlreadyTakenException()
 
-                tx.set(docRef, newBooking.toDTO())
+                tx.set(bookingRef, newBooking.toDTO())
+                tx.set(slotRef, newBooking.toSlotDTO())
             }.await()
             Unit
         }
@@ -86,11 +95,14 @@ class FirebaseFirestoreDataSource @Inject constructor(
     // así que no queda ningún borrado pendiente que se ejecute más tarde sin que el usuario lo sepa.
     override suspend fun deleteMyBookings(docId: String): ResultManage<Unit, DomainError> =
         firestoreCall {
-            val docRef = fireStore.collection(BOOKINGS_COLLECTION).document(docId)
+            val bookingRef = fireStore.collection(BOOKINGS_COLLECTION).document(docId)
 
             fireStore.runTransaction { tx ->
                 // Si ya no existe (cancelada desde otro dispositivo), el resultado es el mismo
-                if (tx.get(docRef).exists()) tx.delete(docRef)
+                if (tx.get(bookingRef).exists()) {
+                    tx.delete(bookingRef)
+                    tx.delete(fireStore.collection(SLOTS_COLLECTION).document(docId))
+                }
                 null
             }.await()
             Unit
@@ -98,19 +110,23 @@ class FirebaseFirestoreDataSource @Inject constructor(
 
     // Borrar la cuenta: todas las reservas del usuario, también las pasadas.
     // Source.SERVER para que, sin red, falle en vez de borrar solo lo que hay en caché.
-    // Transacciones por el mismo motivo que en deleteMyBookings; cada una admite 500 escrituras.
+    // Transacciones por el mismo motivo que en deleteMyBookings; cada una admite 500 escrituras
+    // y cada reserva son dos (la reserva y su hueco).
     override suspend fun deleteAllUserBookings(userId: String): ResultManage<Unit, DomainError> =
         firestoreCall {
-            val refs = fireStore.collection(BOOKINGS_COLLECTION)
+            val ids = fireStore.collection(BOOKINGS_COLLECTION)
                 .whereEqualTo(FIELD_USER_ID, userId)
                 .get(Source.SERVER)
                 .await()
                 .documents
-                .map { it.reference }
+                .map { it.id }
 
-            refs.chunked(MAX_WRITES_PER_TRANSACTION).forEach { chunk ->
+            ids.chunked(MAX_BOOKINGS_PER_TRANSACTION).forEach { chunk ->
                 fireStore.runTransaction { tx ->
-                    chunk.forEach { tx.delete(it) }
+                    chunk.forEach { id ->
+                        tx.delete(fireStore.collection(BOOKINGS_COLLECTION).document(id))
+                        tx.delete(fireStore.collection(SLOTS_COLLECTION).document(id))
+                    }
                     null
                 }.await()
             }
@@ -123,12 +139,12 @@ class FirebaseFirestoreDataSource @Inject constructor(
             .orderBy(FIELD_DATE)
             .observeBookings() //TODO: Estudiar .buffer(Channel.CONFLATED)
 
-    // Obtengo pistas a 7 días vista desde el día actual.
+    // Huecos ocupados a 7 días vista desde el día actual. Llegan sin userId: Find no lo necesita.
     override fun getBookingsSevenDaysAhead(
         currentDayStart: Instant,
         endSevenDaysFromNow: Instant
     ): Flow<List<CourtBooking>> =
-        fireStore.collection(BOOKINGS_COLLECTION)
+        fireStore.collection(SLOTS_COLLECTION)
             .whereGreaterThanOrEqualTo(FIELD_DATE, Timestamp(Date.from(currentDayStart)))
             .whereLessThan(FIELD_DATE, Timestamp(Date.from(endSevenDaysFromNow)))
             .observeBookings()
@@ -186,6 +202,14 @@ fun NewCourtBooking.toDTO(): NewBookingDTO {
         hour = this.hour,
         userId = this.userId,
         startsAt = Timestamp(this.startsAt)
+    )
+}
+
+fun NewCourtBooking.toSlotDTO(): SlotDTO {
+    return SlotDTO(
+        code = this.code,
+        date = Timestamp(this.date),
+        hour = this.hour,
     )
 }
 

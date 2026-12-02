@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.ResultCourt
 import com.example.courtgate.domain.models.DomainError
 import com.example.courtgate.ui.presentation.core.CourtNavigationBar

@@ -1,7 +1,7 @@
 package com.example.courtgate.ui.presentation.core
 
 import androidx.annotation.StringRes
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.core.extension.FieldError
 import com.example.courtgate.domain.models.DomainError
 import com.example.courtgate.domain.models.DomainException

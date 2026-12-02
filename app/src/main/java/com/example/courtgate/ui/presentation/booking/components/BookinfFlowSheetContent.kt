@@ -3,7 +3,7 @@ package com.example.courtgate.ui.presentation.booking.components
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.domain.models.Court
 import com.example.courtgate.ui.presentation.booking.NewBookingFlowState
 import com.example.courtgate.ui.presentation.core.FlowSheetContent

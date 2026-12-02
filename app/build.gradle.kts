@@ -18,11 +18,11 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.example.courtgate"
+    namespace = "io.github.pjemmanuel.courtgate"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.courtgate"
+        applicationId = "io.github.pjemmanuel.courtgate"
         minSdk = 28
         targetSdk = 36
         versionCode = 1

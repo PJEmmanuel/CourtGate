@@ -1,7 +1,7 @@
 package com.example.courtgate.ui.presentation.core
 
 import androidx.compose.ui.res.stringResource
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding

@@ -5,7 +5,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import com.example.courtgate.MainActivity
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.domain.models.CourtBooking
 import com.example.courtgate.fakes.FakeAuthDataSource
 import com.example.courtgate.fakes.FakeAuthDataSource.Companion.TEST_USER

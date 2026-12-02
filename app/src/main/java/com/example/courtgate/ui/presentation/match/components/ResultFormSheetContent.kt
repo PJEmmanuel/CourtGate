@@ -25,7 +25,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.ui.presentation.core.asStringRes
 import com.example.courtgate.ui.presentation.match.MatchSheetState
 import com.example.courtgate.ui.presentation.match.ResultFormError

@@ -1,7 +1,7 @@
 package com.example.courtgate.ui.presentation.home.components
 
 import androidx.compose.ui.res.stringResource
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

@@ -2,11 +2,18 @@
    Reglas de copia de seguridad para Android 11 (API 30) y anteriores.
    En Android 12+ se usan las de data_extraction_rules.xml: mantener las dos iguales.
    https://developer.android.com/guide/topics/data/autobackup
+
+   La app no deja nada en la copia de seguridad de Android:
+   - court_db: los resultados de Match solo viven en este dispositivo (así lo dice la app) y al
+     borrar la cuenta tienen que desaparecer del todo.
+   - shared_prefs: la sesión de Firebase Auth. Tras restaurar en otro móvil se vuelve a iniciar sesión.
+   - La caché de Firestore, court_sync (DataStore) y los ids de Firebase se recrean solos.
+     court_sync no puede restaurarse sin court_db: Find creería que ya sincronizó hoy.
 -->
 <full-backup-content>
-    <!-- Los resultados de Match solo viven en este dispositivo (así lo dice la app) y al borrar
-         la cuenta tienen que desaparecer del todo: court_db no entra en ninguna copia. -->
-    <exclude domain="database" path="court_db" />
-    <exclude domain="database" path="court_db-wal" />
-    <exclude domain="database" path="court_db-shm" />
+    <exclude domain="root" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="external" path="." />
 </full-backup-content>

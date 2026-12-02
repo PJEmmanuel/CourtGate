@@ -1,21 +1,13 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Reglas de R8 para el build de release (isMinifyEnabled = true).
+# Hilt, Room, Navigation, kotlinx.serialization y Firebase traen sus propias reglas (consumer rules).
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Trazas de errores legibles: se conservan números de línea; el mapping.txt de cada versión
+# (app/build/outputs/mapping/release/) se sube a Play Console para descifrarlas.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# DTO de Firestore: toObject() y set() los leen y crean por reflexión (constructor sin
+# argumentos, getters/setters y nombres de campo). Si R8 los renombra o quita, los campos
+# llegan vacíos o se escriben con otros nombres.
+-keepattributes Signature,*Annotation*
+-keep class com.example.courtgate.framework.remote.** { *; }

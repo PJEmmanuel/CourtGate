@@ -55,6 +55,17 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // Mismo R8 que release, pero contra los emuladores de Firebase del PC y firmado con la
+        // clave de debug. Solo para probar el build de release sin tocar Firebase real.
+        create("releaseEmulator") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "true")
+        }
+        all {
+            if (name != "releaseEmulator") buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -65,6 +76,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

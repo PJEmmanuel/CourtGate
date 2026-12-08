@@ -15,6 +15,7 @@ import com.example.courtgate.framework.MatchRoomDataSourceResult
 import com.example.courtgate.framework.DataStoreSyncPreferencesDataSource
 import com.example.courtgate.ui.navigation.screens.Booking
 import com.example.courtgate.usecases.authentication.IsUserLoggedInUseCase
+import io.github.pjemmanuel.courtgate.BuildConfig
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Binds
@@ -36,11 +37,18 @@ object AuthenticationModule {
 
     @Provides
     @Singleton
-    fun providesFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+    fun providesFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance().apply {
+        // Solo en el build releaseEmulator: Auth del emulador de Firebase del PC (10.0.2.2)
+        if (BuildConfig.USE_FIREBASE_EMULATOR) useEmulator(EMULATOR_HOST, 9099)
+    }
 
     @Provides
     @Singleton
-    fun providesFirebaseFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
+    fun providesFirebaseFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance().apply {
+        if (BuildConfig.USE_FIREBASE_EMULATOR) useEmulator(EMULATOR_HOST, 8080)
+    }
+
+    private const val EMULATOR_HOST = "10.0.2.2"
 
     @Provides
     @Singleton

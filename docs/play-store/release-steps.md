@@ -60,3 +60,20 @@ Console; aun así, guárdala bien.
    email o con un Grupo de Google, y que sigan apuntados **14 días seguidos**. Después se puede
    pedir acceso a producción.
 5. **Producción**: con el acceso concedido, promueve la versión probada.
+
+## Probar el build de release sin tocar Firebase real
+
+El build `releaseEmulator` lleva el mismo R8 que `release`, pero se conecta a los emuladores de
+Firebase del PC (`10.0.2.2`) y se firma con la clave de debug. Instala con el mismo
+`applicationId`, así que sustituye a la versión de release que haya en el emulador.
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-23"; npx -y firebase-tools@latest emulators:start --only auth,firestore --project courtgate-61729
+```
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-23"; .\gradlew.bat :app:installReleaseEmulator
+```
+
+Los emuladores arrancan vacíos: crea las pistas (`courts`) y `settings/schedules` y un usuario de
+prueba (contraseña con mayúscula y número). Los datos desaparecen al pararlos.

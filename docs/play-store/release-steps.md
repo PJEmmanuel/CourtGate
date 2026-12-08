@@ -31,6 +31,28 @@ Console; aun así, guárdala bien.
    `app/build/outputs/mapping/release/mapping.txt` (Play lo usa para leer las trazas de errores).
 5. Cada versión nueva que subas necesita un `versionCode` mayor en `app/build.gradle.kts`.
 
+## 1b. Restricción de la clave de API (si no, no se puede iniciar sesión)
+
+La clave que usa la app (la primera de `google-services.json`) está limitada a apps Android
+concretas: paquete + huella SHA-1 del certificado. Si falta una combinación, Firebase Auth responde
+`Permission denied on the service`.
+
+Google Cloud Console → proyecto `courtgate-61729` → APIs y servicios → Credenciales → la clave
+Android → Restricciones de aplicaciones → añade `io.github.pjemmanuel.courtgate` con cada SHA-1
+con el que se firme la app:
+
+- **Debug** (Android Studio y emulador):
+
+  ```powershell
+  & "C:\Program Files\Java\jdk-23\bin\keytool.exe" -list -v -keystore "$HOME\.android\debug.keystore" -alias androiddebugkey -storepass android
+  ```
+
+- **Subida** (el AAB o APK que firmas tú): el mismo comando con tu `.jks` y el alias `upload`.
+- **Firma de apps de Play** (lo que instalan los testers y usuarios): Play Console → Prueba y
+  publicación → Integridad de la app → Firma de apps, "Huella digital del certificado SHA-1".
+
+Cuando ya no uses `com.example.courtgate`, puedes quitarla de la lista.
+
 ## 2. Política de privacidad (GitHub Pages)
 
 1. Rellena en `docs/privacy-policy.md` los huecos entre corchetes: fecha, tu nombre y un email de

@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.ui.presentation.signup.components.SignUpForm
 
 @Composable

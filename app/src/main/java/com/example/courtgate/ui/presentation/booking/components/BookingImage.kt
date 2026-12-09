@@ -1,7 +1,7 @@
 package com.example.courtgate.ui.presentation.booking.components
 
 import androidx.compose.ui.res.stringResource
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

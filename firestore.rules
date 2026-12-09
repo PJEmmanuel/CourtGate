@@ -1,0 +1,101 @@
+rules_version = '2';
+
+// Reglas de Firestore de CourtGate. Se prueban con el emulador: firestore-tests/ (npm test).
+//
+// Cada reserva son dos documentos con el mismo id (código_díaMillis_hora):
+// - bookings/{id}: la reserva completa, con userId. Solo la lee y la borra su dueño.
+// - slots/{id}: el hueco ocupado (code, date, hour), sin datos del usuario. Lo lee cualquier
+//   usuario con sesión: Find lo usa para la disponibilidad.
+// Se crean y se borran siempre juntos en la misma transacción; las reglas no aceptan uno sin el otro.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function bookingPath(id) {
+      return /databases/$(database)/documents/bookings/$(id);
+    }
+
+    function slotPath(id) {
+      return /databases/$(database)/documents/slots/$(id);
+    }
+
+    // Catálogo y horarios: solo lectura para clientes
+    match /courts/{courtId} {
+      allow read: if signedIn();
+      allow write: if false; // solo admin vía consola
+    }
+    match /settings/{docId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /bookings/{bookingId} {
+
+      // Leer una reserva: solo el dueño. Si no existe, también se permite: la cancelación lee la
+      // reserva en una transacción y puede que ya se haya cancelado desde otro dispositivo.
+      allow get: if signedIn()
+        && (resource == null || resource.data.userId == request.auth.uid);
+
+      // Consultas (Mis reservas, Borrar cuenta): solo filtrando por el propio userId
+      allow list: if signedIn()
+        && resource.data.userId == request.auth.uid;
+
+      allow create: if signedIn()
+        // 1) El userId del documento es el del usuario
+        && request.resource.data.userId == request.auth.uid
+        // 2) El id es determinista y coincide con los datos (anti-spoofing: no se puede crear
+        //    el doc del hueco A con los datos del hueco B)
+        && bookingId == request.resource.data.code
+                       + "_"
+                       + string(request.resource.data.date.toMillis())
+                       + "_"
+                       + request.resource.data.hour
+        // 3) Estructura del documento
+        && request.resource.data.keys().hasOnly(['code', 'date', 'hour', 'userId', 'startsAt'])
+        && request.resource.data.code is string
+        && request.resource.data.hour is string
+        && request.resource.data.date is timestamp
+        && request.resource.data.startsAt is timestamp
+        // 4) La hora tiene que ser futura respecto al reloj del servidor
+        && request.resource.data.startsAt > request.time
+        // 5) Su hueco se crea en la misma transacción. Como un hueco solo se puede crear si no
+        //    existía (create, nunca update), esto impide reservar un hueco ocupado.
+        && !exists(slotPath(bookingId))
+        && existsAfter(slotPath(bookingId));
+
+      // Cancelar: solo el dueño, y su hueco se borra en la misma transacción
+      allow delete: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && !existsAfter(slotPath(bookingId));
+
+      // Inmutable
+      allow update: if false;
+    }
+
+    match /slots/{slotId} {
+
+      // Disponibilidad: cualquier usuario con sesión
+      allow read: if signedIn();
+
+      // Solo junto con su reserva, que tiene que ser del usuario y tener los mismos datos.
+      // El formato del id y que la hora sea futura ya los comprueba la regla de la reserva.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['code', 'date', 'hour'])
+        && !exists(bookingPath(slotId))
+        && getAfter(bookingPath(slotId)).data.userId == request.auth.uid
+        && request.resource.data.code == getAfter(bookingPath(slotId)).data.code
+        && request.resource.data.date == getAfter(bookingPath(slotId)).data.date
+        && request.resource.data.hour == getAfter(bookingPath(slotId)).data.hour;
+
+      // Solo el dueño de la reserva, y la reserva se borra en la misma transacción
+      allow delete: if signedIn()
+        && get(bookingPath(slotId)).data.userId == request.auth.uid
+        && !existsAfter(bookingPath(slotId));
+
+      allow update: if false;
+    }
+  }
+}

@@ -68,7 +68,7 @@ Sin fecha de entrega; las estimaciones son orientativas.
 - [ ] Resultados al cerrar sesión: los resultados de Room no van ligados al usuario y no se borran al cerrar sesión, así que otra cuenta en el mismo dispositivo los vería (solo se borran al borrar la cuenta)
   - Decidido: la v4 añade `user_id` a `last_result` (AutoMigration; su `AutoMigrationSpec` borra en `onPostMigrate` las filas sin dueño). Hay que avisar al usuario de que esos resultados se borran
 - [x] Copia de seguridad de Android: `court_db` queda excluida de la copia en la nube y de la transferencia entre dispositivos (`backup_rules.xml` y `data_extraction_rules.xml`). Al borrar la cuenta no queda ninguna copia; a cambio, en v1.0 los resultados no pasan a un móvil nuevo (eso llegará con la sync de Match en Firestore)
-- [ ] Reglas de Firestore (Fase 4): deben permitir que cada usuario consulte y borre sus reservas filtrando por `userId`; si no, "Borrar cuenta" fallará
+- [x] Reglas de Firestore (Fase 4): deben permitir que cada usuario consulte y borre sus reservas filtrando por `userId`; si no, "Borrar cuenta" fallará
 
 ## Fase 3 · Calidad y deuda técnica (~1 semana)
 
@@ -85,11 +85,11 @@ Sin fecha de entrega; las estimaciones son orientativas.
 
 ## Fase 4 · Preparar la publicación (~1 semana + ~2 semanas de espera)
 
-- [ ] Cambiar `applicationId` y `namespace` (`com.example.*` no se admite en Play; no se puede cambiar tras la primera subida)
-- [ ] Reglas de seguridad de Firestore: cada usuario solo lee y borra sus propias reservas
-- [ ] Comprobar el `targetSdk` exigido por Play y subirlo si hace falta (probablemente 36)
+- [x] Cambiar `applicationId` y `namespace` (`com.example.*` no se admite en Play; no se puede cambiar tras la primera subida)
+- [x] Reglas de seguridad de Firestore: cada usuario solo lee y borra sus propias reservas
+- [x] Comprobar el `targetSdk` exigido por Play y subirlo si hace falta (probablemente 36)
 - [ ] Build de release:
-  - [ ] `isMinifyEnabled = true` + reglas de ProGuard (Firebase, Serialization)
+  - [x] `isMinifyEnabled = true` + reglas de ProGuard (Firebase, Serialization)
   - [ ] Keystore de firma fuera del repo
 - [ ] Política de privacidad publicada (p. ej., GitHub Pages)
 - [ ] Formulario "Seguridad de los datos" en Play Console

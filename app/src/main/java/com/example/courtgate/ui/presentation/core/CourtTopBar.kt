@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -9,7 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import com.example.courtgate.MainActivity
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.fakes.FakeAuthDataSource
 import com.example.courtgate.framework.database.LastResultDAO
 import dagger.hilt.android.testing.HiltAndroidRule

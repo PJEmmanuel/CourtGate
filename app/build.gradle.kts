@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -10,14 +12,19 @@ plugins {
     alias(libs.plugins.room)
 }
 
+val keystorePropertiesFile: File = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
+}
+
 android {
-    namespace = "com.example.courtgate"
-    compileSdk = 35
+    namespace = "io.github.pjemmanuel.courtgate"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.courtgate"
+        applicationId = "io.github.pjemmanuel.courtgate"
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
@@ -25,13 +32,39 @@ android {
         testInstrumentationRunner = "com.example.courtgate.HiltTestRunner"
     }
 
+    // Firma de release: keystore.properties en la raíz del proyecto (ignorado por git; plantilla en
+    // keystore.properties.example). Si no existe, el build de release sale sin firmar y no falla.
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        // Mismo R8 que release, pero contra los emuladores de Firebase del PC y firmado con la
+        // clave de debug. Solo para probar el build de release sin tocar Firebase real.
+        create("releaseEmulator") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "true")
+        }
+        all {
+            if (name != "releaseEmulator") buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
         }
     }
     compileOptions {
@@ -43,6 +76,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -60,7 +94,6 @@ dependencies {
 
     // Firebase
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.analytics.ktx)
     implementation(libs.firebase.auth.ktx)
     implementation(libs.play.services.auth)
     implementation(libs.firebase.firestore)

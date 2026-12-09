@@ -26,3 +26,6 @@ keystore.properties
 *.class
 *.log
 
+
+# Tests de reglas de Firestore
+firestore-tests/node_modules/

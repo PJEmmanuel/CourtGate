@@ -1,5 +1,5 @@
 [versions]
-agp = "8.8.2"
+agp = "8.12.3"
 firebaseBom = "33.15.0"
 hiltWork = "1.2.0"
 kotlin = "2.1.21"
@@ -41,7 +41,6 @@ androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workmanagerVersion" }
 
 firebase-firestore = { module = "com.google.firebase:firebase-firestore" }
-firebase-analytics-ktx = { module = "com.google.firebase:firebase-analytics-ktx" }
 firebase-auth-ktx = { module = "com.google.firebase:firebase-auth-ktx" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

@@ -14,7 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.ResultCourt
 import com.example.courtgate.ui.presentation.core.CourtNavigationBar
 import com.example.courtgate.ui.presentation.core.CourtTopBar

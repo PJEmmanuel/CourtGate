@@ -29,7 +29,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.ui.presentation.core.asStringRes
 import com.example.courtgate.ui.presentation.login.LoginState
 import com.example.courtgate.ui.presentation.core.CourtTextField

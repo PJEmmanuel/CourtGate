@@ -32,7 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.courtgate.R
+import io.github.pjemmanuel.courtgate.R
 import com.example.courtgate.ResultCourt
 import com.example.courtgate.ui.presentation.booking.components.BookForm
 import com.example.courtgate.ui.presentation.booking.components.BookingFlowSheetContent

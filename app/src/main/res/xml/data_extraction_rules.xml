@@ -2,18 +2,23 @@
    Reglas de copia de seguridad para Android 12 (API 31) y posteriores.
    En Android 11 y anteriores se usan las de backup_rules.xml: mantener las dos iguales.
    https://developer.android.com/about/versions/12/backup-restore#xml-changes
+
+   La app no deja nada en la copia de seguridad ni en la transferencia entre dispositivos
+   (el porqué, en backup_rules.xml).
 -->
 <data-extraction-rules>
-    <!-- Los resultados de Match solo viven en este dispositivo (así lo dice la app) y al borrar
-         la cuenta tienen que desaparecer del todo: court_db no entra en ninguna copia. -->
     <cloud-backup>
-        <exclude domain="database" path="court_db" />
-        <exclude domain="database" path="court_db-wal" />
-        <exclude domain="database" path="court_db-shm" />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="database" path="court_db" />
-        <exclude domain="database" path="court_db-wal" />
-        <exclude domain="database" path="court_db-shm" />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </device-transfer>
 </data-extraction-rules>
